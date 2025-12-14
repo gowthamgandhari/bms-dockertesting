@@ -4,6 +4,9 @@ FROM node:18
 # STEP 2: Set working directory inside the container
 WORKDIR /app
 
+# STEP 2.1: Set environment variable to fix OpenSSL issues
+ENV NODE_OPTIONS=--openssl-legacy-provider
+
 # STEP 3: Copy package files for dependency installation
 COPY package.json package-lock.json ./
 
@@ -22,8 +25,14 @@ RUN npm run build
 # STEP 8: Install a lightweight static server to serve build files
 RUN npm install -g serve
 
-# STEP 9: Expose the application port
+# STEP 9: Set environment variables for container runtime
+ENV PORT=3000
+ENV HOST=0.0.0.0
+ENV BROWSER=none
+
+# STEP 10: Expose the application port
 EXPOSE 3000
 
-# STEP 10: Start the production server
+# STEP 11: Start the production server
 CMD ["serve", "-s", "build", "-l", "3000"]
+
